@@ -23,6 +23,14 @@ const OFFSETS = {
   wk_pop_r9_ret: 0x80536,
   wk_store_rax_ret: 0x385af,
   wk_pop_rsp_ret: 0xa1488,
+  // 2026-12-19 LNKtwo/.59-bench: derived, not probed — the three wk gadgets carried
+  // over from 14.00. Basis: every shipped wk_* constant runs empirically on 14.10
+  // in the field (full userland chain incl. ROUNDTRIP_GATE exact=1 through
+  // PACKED_SELF_READ on the second retail unit), so the WebKit build equality is
+  // proven in production, not assumed. 14.00 reference values.
+  wk_mov_rax_ptr_rdi: 0x9b7e7,
+  wk_mov_rdi_rax: 0x205b80b,
+  wk_mov_rdx_rax: 0x2431255,
   wk_errno_got: 0x3352240,
   wk_strerror_got: 0x3352260,
   lk_errno: 0xf890,
