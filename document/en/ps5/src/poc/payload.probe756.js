@@ -324,12 +324,21 @@ function p756Scan(addr, pages) {
       else if (x === 0n) pz++;
       else if (x >= 0x800000000n) { pk++; res.kptr++; }
       else { po++; res.other++; }
-      if (x !== 0n && (x & 0x3fffn) === 0n && x >= 0xffff800000000000n && x < 0xffffffff00000000n) {
+      // 2026-12-19 LNKtwo/.59-bench: the upper bound excluded the 14.10 kernel
+      // pointers — the leaked sigs on the second retail unit read 0xffffffff8f023db7 /
+      // 0xffffffff90dbd910 / 0xffffffffa02f3db7 (P756S, kernel .text band
+      // 0xffffffff80000000+slide), ABOVE the old 0xffffffff00000000 cutoff that
+      // encoded the 14.00 base. Widened to cover both firmware generations.
+      if (x !== 0n && (x & 0x3fffn) === 0n && x >= 0xffff800000000000n && x < 0x10000000000000000n) {
         if (res.ptrs.length < 20) res.ptrs.push(`p${pg}+0x${oo.toString(16)}=0x${x.toString(16)}`);
         if (oo === 8) tail8 = x;
       }
     }
-    if (tail8 !== null && pz >= 2040 && tail8 >= 0xffffff8000000000n && tail8 < 0xffffffc000000000n && res.tails.length < 10) res.tails.push({pg, off:8, val:tail8.toString(16), big:tail8, zero:pz});
+    // 2026-12-19 LNKtwo/.59-bench: the tail window widened for the 14.10 kernel
+    // base (0xffffffff80000000+slide) — the old 0xffffffc000000000 cap rejected the
+    // real 14.10 tails (the leaked sigs sit at 0xffffffff8f..-a2..). The pz>=2040
+    // zero-density and the <10 cap keep the candidate quality.
+    if (tail8 !== null && pz >= 2040 && tail8 >= 0xffffff8000000000n && tail8 < 0x10000000000000000n && res.tails.length < 10) res.tails.push({pg, off:8, val:tail8.toString(16), big:tail8, zero:pz});
     res.pat += pp; res.zero += pz;
     let tag = '.';
     if (pp === P756_SZ / 8) tag = 'A';
