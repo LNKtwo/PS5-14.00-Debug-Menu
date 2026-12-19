@@ -27,6 +27,11 @@ const OFFSETS = {
   wk_strerror_got: 0x3352260,
   lk_errno: 0xf890,
   lk_close: 0x1c500,
+  // 2026-12-19 LNKtwo/.59-bench: derived, not probed. All three shared lk_ constants
+  // are byte-identical between 14.00 and 14.10 (errno/close/notify), and the file's own
+  // LK_PROBE note confirms the same libkernel build -> the umtx stub entry carries over.
+  // 14.00 reference: lk_umtx_op: 0x1d740 (mov rax,454; syscall; errno path).
+  lk_umtx_op: 0x1d740,
   lk_notify: 0x49a0,
   lc_strerror: 0x0, // unused: libc_strerror is read from wk_strerror_got
 };
